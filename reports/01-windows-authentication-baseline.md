@@ -283,3 +283,45 @@ O conjunto informado para os sete eventos da Conta-02 foi:
 O conjunto inclui direitos de alto impacto. Isso justifica validar a identidade e o contexto da sessão, mas não prova abuso: privilégios podem ser atribuídos a uma conta administrativa ou de serviço por configuração legítima.
 
 **Ponto ainda não determinado:** a pseudonimização informa apenas que a Conta-02 não é o SID conhecido de SYSTEM; não informa se é conta local, domínio, serviço ou administrador autorizado. A próxima correlação com o 4624 deve esclarecer o tipo de logon e o contexto da sessão.
+
+
+## 8. Correlação dos sete eventos 4672 com eventos 4624
+
+Foi realizada correlação entre `SubjectLogonId` (4672) e `TargetLogonId` (4624), além da correspondência entre os SIDs da identidade, para os sete eventos da Conta-02.
+
+**Resultado informado pelo responsável pelo laboratório:**
+
+- 7 de 7 eventos 4672 da Conta-02 encontraram um evento 4624 correspondente.
+- Os sete Logon IDs eram distintos, indicando sete sessões separadas.
+- A conta foi classificada pelo script como conta local (domínio igual ao nome do computador).
+- Todos os eventos correlacionados apresentaram Logon Type 2 (Interactive).
+- O processo informado foi `C:\Windows\System32\svchost.exe`.
+- O pacote de autenticação foi `Negotiate`.
+- A origem foi classificada como `Localhost`.
+- O SID da conta coincidiu nos eventos correlacionados.
+
+Os horários observados foram 24/11/2026, 27/11/2026, 30/11/2026 e 01/12/2026. Os Logon IDs foram omitidos deste relatório para evitar exposição desnecessária de identificadores de sessão.
+
+### Interpretação
+
+A correspondência entre o SID e o Logon ID confirma que os sete eventos 4672 se referem a sete sessões locais interativas distintas da mesma identidade, e não a sete privilégios atribuídos a sessões SYSTEM.
+
+O padrão é compatível com uma conta local que recebe privilégios especiais ao iniciar uma sessão interativa. Isso pode ser esperado para uma conta administrativa local, mas ainda não foi comprovado que a conta esteja autorizada a possuir esses privilégios.
+
+O processo `svchost.exe` já havia sido associado no momento da análise ao serviço `UserManager`, com linha de comando `-k netsvcs -p -s UserManager` e assinatura Authenticode válida da Microsoft. Essa associação é um elemento de contexto, não prova isolada de legitimidade de todas as sessões.
+
+### Avaliação atual
+
+**Classificação:** atividade local com privilégios especiais — requer validação de autorização da conta.
+
+Não há evidência suficiente para classificar como incidente. A prioridade passa a ser verificar se a conta é membro esperado do grupo local Administrators ou se os privilégios foram atribuídos por outra política autorizada.
+
+### Próxima etapa
+
+Verificar localmente, sem revelar o nome nem o SID da conta:
+- se a identidade está cadastrada como usuário local;
+- se a conta está habilitada;
+- se pertence diretamente ao grupo local Administrators;
+- se corresponde à conta atualmente utilizada pelo responsável pelo laboratório.
+
+A membership direta é apenas parte da validação: privilégios também podem ser atribuídos por política local ou por grupos aninhados. Caso não seja membro direto do grupo Administrators, revisar a política de direitos de usuário antes de concluir que há privilégio indevido.
