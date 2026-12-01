@@ -262,3 +262,24 @@ A extração anterior apresentou 1.320 eventos SYSTEM e sete eventos para outra 
 ### Próxima validação
 
 Correlacionar o campo `SubjectLogonId` dos sete eventos 4672 da Conta-02 com o campo `TargetLogonId` dos eventos 4624 correspondentes. A correlação deve permitir identificar o tipo de logon, o processo, o pacote de autenticação e o contexto da sessão, sem expor o nome da conta no relatório.
+
+
+### Detalhamento dos privilégios atribuídos à Conta-02
+
+O conjunto informado para os sete eventos da Conta-02 foi:
+
+| Privilégio | Descrição resumida |
+|---|---|
+| `SeSecurityPrivilege` | Gerenciar auditoria e log de segurança |
+| `SeTakeOwnershipPrivilege` | Assumir propriedade de objetos |
+| `SeLoadDriverPrivilege` | Carregar/descarregar drivers |
+| `SeBackupPrivilege` | Executar operações de backup, com bypass de ACL para leitura |
+| `SeRestorePrivilege` | Executar operações de restauração |
+| `SeDebugPrivilege` | Depurar programas |
+| `SeSystemEnvironmentPrivilege` | Modificar variáveis de ambiente do firmware |
+| `SeImpersonatePrivilege` | Representar um cliente após autenticação |
+| `SeDelegateSessionUserImpersonatePrivilege` | Representação de usuário em contexto de delegação de sessão |
+
+O conjunto inclui direitos de alto impacto. Isso justifica validar a identidade e o contexto da sessão, mas não prova abuso: privilégios podem ser atribuídos a uma conta administrativa ou de serviço por configuração legítima.
+
+**Ponto ainda não determinado:** a pseudonimização informa apenas que a Conta-02 não é o SID conhecido de SYSTEM; não informa se é conta local, domínio, serviço ou administrador autorizado. A próxima correlação com o 4624 deve esclarecer o tipo de logon e o contexto da sessão.
