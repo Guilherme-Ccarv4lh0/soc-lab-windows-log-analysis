@@ -412,3 +412,14 @@ Verificar, sem exibir nomes ou SIDs, se a conta em `TargetUserName/TargetDomainN
 - coincide com a conta que recebeu privilégios no conjunto de sete eventos 4672, mediante comparação local do SID/nome de conta.
 
 A verificação deve ainda consultar a configuração do serviço `UserManager` (conta de inicialização/StartName) no momento atual. A consulta atual não prova retroativamente a configuração do serviço nas datas históricas dos eventos.
+
+
+### Nota sobre a interpretação do evento 4648
+
+A correlação de `SubjectLogonId` do 4648 com o `TargetLogonId` do 4624 identifica a sessão de quem **solicitou** o uso de credenciais explícitas. No resultado observado, essa sessão é do tipo 5 e pertence ao contexto do serviço/processo UserManager.
+
+O campo `Account Whose Credentials Were Used` identifica uma segunda identidade: a conta cujas credenciais foram fornecidas. A presença de duas identidades diferentes é inerente ao cenário registrado pelo evento 4648 e não é, isoladamente, um sinal de comprometimento.
+
+Os sete horários informados para 4648 coincidem com os horários dos sete eventos 4672 não-SYSTEM analisados anteriormente. Isso sugere uma possível relação entre a atividade do serviço UserManager e a criação das sessões interativas da conta local administrativa, mas a relação deve ser confirmada comparando localmente a conta-alvo do 4648 com o SID da conta que recebeu o 4672.
+
+A documentação Microsoft observa expressamente que o 4648 também é gerado rotineiramente durante a atividade normal do sistema operacional. Seu uso em conjunto com conta-alvo, destino, processo, horário e demais eventos é necessário para classificar a atividade.
