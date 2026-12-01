@@ -325,3 +325,38 @@ Verificar localmente, sem revelar o nome nem o SID da conta:
 - se corresponde à conta atualmente utilizada pelo responsável pelo laboratório.
 
 A membership direta é apenas parte da validação: privilégios também podem ser atribuídos por política local ou por grupos aninhados. Caso não seja membro direto do grupo Administrators, revisar a política de direitos de usuário antes de concluir que há privilégio indevido.
+
+
+## 9. Validação da identidade associada aos sete eventos 4672
+
+Foi realizada uma validação adicional, desta vez contando identidades únicas pelo SID e comparando o SID com a identidade atual do processo, os usuários locais e os membros diretos do grupo local Administradores.
+
+**Resultado final informado pelo responsável pelo laboratório:**
+
+| Campo | Resultado |
+|---|---|
+| Identidades distintas (excluindo SYSTEM) | 1 |
+| Eventos 4672 associados à identidade | 7 |
+| Conta local existente | Sim |
+| Conta habilitada | Sim |
+| É a identidade atual do usuário | Sim |
+| Membro direto do grupo local Administradores | Sim |
+
+A validação corrigiu a ambiguidade do agrupamento anterior, que havia exibido duas linhas com a mesma contagem. A nova consulta por SID único confirmou uma única identidade e sete eventos associados.
+
+### Interpretação e conclusão
+
+A identidade que recebeu os privilégios especiais é a própria conta local atualmente utilizada pelo responsável pelo laboratório, está habilitada e pertence diretamente ao grupo local Administradores.
+
+Esse contexto explica de forma plausível a presença dos privilégios especiais nos sete eventos 4672. A atribuição é compatível com uma sessão interativa de uma conta administrativa local. Não foi observada, nessa validação, uma identidade desconhecida ou uma conta desabilitada recebendo esses privilégios.
+
+**Classificação final deste conjunto de eventos:** comportamento administrativo esperado, com base nas evidências coletadas.
+
+Esta conclusão é limitada aos sete eventos e à configuração consultada. Ela não comprova que toda a configuração de segurança do equipamento seja ideal ou que não existam outras ameaças. A autorização da conta deve ser considerada no contexto do uso pretendido do computador.
+
+### Evidências e limitações
+
+- O SID foi utilizado localmente para contar identidades distintas e comparar o usuário atual, sem ser publicado no relatório.
+- O nome da conta e o SID não foram armazenados neste repositório.
+- A associação direta ao grupo Administradores foi verificada; não foi feita avaliação completa de todas as políticas de direitos de usuário ou grupos aninhados.
+- A checagem representa o estado atual do computador no momento em que o comando foi executado; não prova que a associação ao grupo era idêntica em todos os horários históricos dos eventos.
