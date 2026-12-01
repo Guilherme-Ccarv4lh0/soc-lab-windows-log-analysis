@@ -2,7 +2,7 @@
 
 Laboratório prático de **SOC / Blue Team** para estudar coleta, análise e correlação de eventos de autenticação do Windows.
 
-> **Status:** primeira estrutura publicada. A documentação e os dados de exemplo são didáticos. A coleta em uma VM Windows e a validação das detecções em Elastic/Sigma ainda serão executadas e documentadas nas próximas etapas.
+> **Status:** estrutura inicial publicada e primeira coleta realizada em um computador Windows local. Os dados sintéticos são didáticos; novas coletas, análise detalhada e validação das detecções em Elastic/Sigma ainda serão executadas e documentadas.
 
 ## Objetivo
 
