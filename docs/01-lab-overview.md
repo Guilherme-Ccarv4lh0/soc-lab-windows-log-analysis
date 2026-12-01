@@ -2,7 +2,7 @@
 
 ## Cenário
 
-Este laboratório representa uma estação Windows fictícia chamada `WS-ACCT-01` e um conjunto de contas de demonstração. Os registros em `data/` são sintéticos e não foram extraídos de uma rede real.
+O laboratório representa uma estação Windows fictícia chamada `WS-ACCT-01`, um controlador de domínio fictício `DC-LAB-01` e contas de demonstração. Os registros em `data/` são sintéticos e não foram extraídos de uma rede real.
 
 O exercício simula uma fila de alertas de autenticação que um analista SOC precisa triar.
 
@@ -23,10 +23,11 @@ O exercício simula uma fila de alertas de autenticação que um analista SOC pr
 
 ## Limites
 
-- Os exemplos CSV não são cópias de eventos XML brutos.
+- O CSV é um esquema normalizado para estudo, não uma cópia de eventos XML brutos.
 - Endereços e nomes são fictícios ou reservados para documentação.
 - Limiares de detecção são didáticos e precisam de calibração antes de uso real.
 - Um alerta é uma hipótese, não uma conclusão automática.
+- O evento 4740 fornece o nome do computador chamador, não um endereço IP.
 
 ## Critério de conclusão
 
