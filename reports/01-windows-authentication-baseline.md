@@ -87,3 +87,72 @@ Assim, a subcategoria de auditoria de Logon está configurada para registrar êx
 ---
 
 *Relatório produzido a partir dos resultados informados pelo responsável pelo laboratório. A captura de evidências em formato bruto e a validação em SIEM serão documentadas em etapas futuras.*
+
+
+## 4. Investigação dos seis logons interativos (Logon Type 2)
+
+Os seis eventos 4624 do tipo 2 apresentaram os seguintes campos agrupados:
+
+| Campo | Resultado |
+|---|---|
+| Logon Process | `User32` |
+| Authentication Package | `Negotiate` |
+| Process Name | `C:\Windows\System32\svchost.exe` |
+| Process ID | `0x938` (2360 em decimal) |
+| Origem | `Localhost` |
+| Elevated Token | Três ocorrências `%%1842` e três `%%1843` |
+
+O campo Elevated Token representa se a sessão foi criada com token elevado/administrativo. Os códigos foram preservados na evidência tal como retornados pelo comando; o relatório não presume que uma sessão elevada, por si só, represente atividade indevida.
+
+### Identificação do processo
+
+A consulta `tasklist /svc /fi "PID eq 2360"` retornou:
+
+| Campo | Resultado |
+|---|---|
+| Executável | `svchost.exe` |
+| PID | `2360` |
+| Serviço associado | `UserManager` |
+
+A consulta via CIM retornou:
+
+- Caminho: `C:\Windows\system32\svchost.exe`
+- Linha de comando: `C:\Windows\system32\svchost.exe -k netsvcs -p -s UserManager`
+- Parent PID: `292`
+- Criação do processo: `18/11/2026 09:48:41`
+
+A verificação com `Get-AuthenticodeSignature` retornou `Status = Valid`, com certificado cujo Subject é `CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US`.
+
+### Interpretação
+
+A Microsoft documenta o serviço `UserManager` como componente do Windows que fornece recursos de runtime necessários à interação multiusuário. A documentação também descreve `svchost.exe` como processo genérico que hospeda serviços internos do Windows.
+
+Os seguintes elementos são coerentes entre si:
+- o caminho do executável está em `C:\Windows\System32`;
+- a linha de comando identifica explicitamente o serviço `UserManager`;
+- `tasklist /svc` associa o PID 2360 a esse serviço;
+- a assinatura Authenticode foi verificada como válida e atribuída à Microsoft;
+- os eventos 4624 apontam origem local (`Localhost`).
+
+**Classificação desta hipótese:** comportamento compatível com componente legítimo do Windows; sem evidência de atividade maliciosa nos campos analisados.
+
+Essa classificação é restrita aos seis eventos e ao processo examinado. Uma assinatura válida e um serviço legítimo não provam, isoladamente, que todo o equipamento esteja livre de comprometimento. Também não substituem a análise de conta-alvo, horário, Logon ID e eventos correlatos.
+
+### Limitações e cautelas de correlação
+
+- O PID do evento 4624 é apresentado em hexadecimal. A documentação Microsoft orienta convertê-lo para decimal para comparação com ferramentas de processos.
+- A associação via `tasklist /svc` foi consultada no momento da investigação. PID é um identificador reutilizável; por isso, a correlação histórica deve considerar também horário de criação do processo, horário do evento e eventual encerramento/reutilização do PID.
+- Os seis resultados não incluem conta-alvo, Logon ID ou horário individual; esses campos devem ser coletados numa próxima etapa para completar a análise.
+- Os campos `%%1842` e `%%1843` foram mantidos como observados no output. A interpretação do campo Elevated Token deve ser validada com a renderização do evento no Event Viewer ou com a mensagem formatada do evento.
+
+## Atualização da conclusão
+
+Com a identificação de `UserManager`, a linha de comando e a assinatura válida do executável no caminho padrão, a hipótese mais provável para os seis logons tipo 2 examinados é uma atividade local relacionada a um serviço legítimo do Windows.
+
+**Resultado:** nenhuma evidência suficiente para declarar incidente nos registros examinados. Manter a classificação como baseline informacional / comportamento esperado, sem extrapolar para uma conclusão geral sobre a segurança do equipamento.
+
+## Referências adicionais
+
+- [Microsoft Learn — Diretrizes de segurança para serviços do sistema: User Manager](https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server)
+- [Microsoft Learn — Programas de Serviço e Svchost.exe](https://learn.microsoft.com/pt-br/windows/win32/services/service-programs)
+- [Microsoft Learn — Evento 4624 e campo Process ID](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624)
