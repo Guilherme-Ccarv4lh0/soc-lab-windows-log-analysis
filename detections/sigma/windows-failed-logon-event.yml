@@ -2,10 +2,11 @@ title: Windows - Failed Logon Event
 id: 6c8e4a9c-6c9b-4d36-b33e-4f4e319b7d31
 name: windows_failed_logon
 status: test
-description: Identifies an individual failed Windows logon event (Event ID 4625). This is a base event rule, not a brute-force verdict.
+description: Detects an individual failed Windows logon (Security Event ID 4625). This base rule identifies an event and does not by itself indicate brute force.
 references:
   - https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4625
 author: Guilherme Fernandes Carvalho
+date: 2026/12/01
 logsource:
   product: windows
   service: security
@@ -16,13 +17,21 @@ detection:
 fields:
   - ComputerName
   - TargetUserName
+  - TargetDomainName
+  - TargetUserSid
   - WorkstationName
   - IpAddress
+  - IpPort
   - LogonType
   - Status
   - SubStatus
+  - ProcessName
 falsepositives:
-  - Mistyped passwords
+  - Users mistyping passwords
   - Services or scheduled tasks using outdated credentials
-  - Applications with stored credentials that were not updated
+  - Applications or mapped drives retrying with stored credentials
+  - Legitimate account lockout or password-change workflows
 level: informational
+tags:
+  - attack.credential_access
+  - attack.t1110
