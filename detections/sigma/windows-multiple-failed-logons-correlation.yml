@@ -2,19 +2,25 @@ title: Windows - Multiple Failed Logons for One Account
 id: 983684e1-b1d0-4e4c-9d53-7d7e691b9154
 name: windows_multiple_failed_logons
 status: test
-description: Correlates ten or more Windows 4625 events for the same target account and computer within five minutes. The threshold is illustrative and requires environment-specific tuning.
+description: Correlates ten or more Windows 4625 events for the same target account and destination computer within five minutes. Threshold is a lab starting point and requires baseline tuning.
 correlation:
   type: event_count
   rules:
     - windows_failed_logon
   group-by:
     - ComputerName
+    - TargetDomainName
     - TargetUserName
   timespan: 5m
   condition:
     gte: 10
+  generate: true
 falsepositives:
-  - Users repeatedly entering an incorrect password
-  - Services or scheduled tasks using outdated credentials
-  - Applications retrying with an expired stored password
+  - User repeatedly entering an incorrect password
+  - Service or scheduled task with an outdated stored password
+  - Application repeatedly retrying with expired credentials
+  - Password change not updated on all devices or services
 level: medium
+tags:
+  - attack.credential_access
+  - attack.t1110
