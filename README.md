@@ -58,9 +58,9 @@ A disponibilidade de IP, estação de origem e outros campos varia conforme o ti
 
 - **Regra base Sigma:** identifica um evento individual 4625.
 - **Regra de correlação Sigma:** conta eventos 4625 por computador e conta-alvo em uma janela de cinco minutos, com limiar didático de dez ocorrências.
-- **Consultas KQL:** filtros para eventos 4624, 4625 e 4740, sujeitos à validação do mapeamento de campos no Elastic.
+- **Consultas KQL e Threshold:** filtro para 4625 e configuração inicial de limiar 10/5m, sujeitos à validação do mapeamento de campos no Elastic.
 
-A regra base e a regra de correlação são objetos diferentes: a primeira identifica o evento; a segunda agrega ocorrências ao longo do tempo. O suporte a regras de correlação depende do backend e da ferramenta usados para conversão/execução.
+A regra base identifica eventos individuais; a regra Sigma de correlação agrega ocorrências ao longo do tempo. O Elastic Threshold é uma implementação alternativa para contagem temporal. A conversão Sigma e a execução no SIEM ainda precisam ser testadas no ambiente de laboratório.
 
 ## Ambiente e segurança
 
@@ -84,7 +84,7 @@ A regra base e a regra de correlação são objetos diferentes: a primeira ident
 - [Microsoft — Event 4624](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624)
 - [Microsoft — Event 4625](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4625)
 - [Microsoft — Event 4740](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740)
-- [Sigma — Correlation Rules](https://sigmahq.io/docs/meta/correlations)
+- [Sigma — Correlation Rules](https://sigmahq.io/docs/meta/correlations)\n- [Elastic — Threshold rules](https://www.elastic.co/docs/solutions/security/detect-and-alert/threshold)
 
 ---
 
