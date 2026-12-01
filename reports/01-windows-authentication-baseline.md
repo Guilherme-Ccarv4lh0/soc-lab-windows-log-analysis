@@ -423,3 +423,48 @@ O campo `Account Whose Credentials Were Used` identifica uma segunda identidade:
 Os sete horários informados para 4648 coincidem com os horários dos sete eventos 4672 não-SYSTEM analisados anteriormente. Isso sugere uma possível relação entre a atividade do serviço UserManager e a criação das sessões interativas da conta local administrativa, mas a relação deve ser confirmada comparando localmente a conta-alvo do 4648 com o SID da conta que recebeu o 4672.
 
 A documentação Microsoft observa expressamente que o 4648 também é gerado rotineiramente durante a atividade normal do sistema operacional. Seu uso em conjunto com conta-alvo, destino, processo, horário e demais eventos é necessário para classificar a atividade.
+
+
+## 11. Validação final dos eventos 4648 — identidade-alvo confirmada
+
+Foi executada a comparação local do SID da conta indicada em `TargetUserName/TargetDomainName` nos eventos 4648 com o SID da conta observada nos sete eventos 4672, além da validação da conta local e da configuração do serviço UserManager.
+
+**Resultado informado pelo responsável pelo laboratório:**
+
+| Verificação | Resultado |
+|---|---|
+| Eventos 4648 analisados | 7 |
+| Identidade solicitante (Subject) | SYSTEM |
+| Conta cujas credenciais foram usadas (Target) | Uma conta local |
+| Conta-alvo igual à conta associada aos sete eventos 4672 | Sim |
+| Conta-alvo habilitada | Sim |
+| Conta-alvo é a identidade atual | Sim |
+| Conta-alvo é membro direto de Administradores | Sim |
+| Serviço UserManager | Running |
+| UserManager executado como | SYSTEM |
+
+O pseudônimo da conta-alvo não foi armazenado, e nenhum SID ou nome real de usuário foi publicado.
+
+### Linha de interpretação consolidada
+
+Os sete eventos 4648 foram registrados no mesmo contexto temporal dos sete logons interativos 4624 e dos sete eventos 4672 não-SYSTEM analisados anteriormente. A comparação local confirmou que a conta cujas credenciais foram fornecidas no 4648 é a mesma conta local administrativa que recebeu os privilégios especiais no 4672.
+
+O Subject dos eventos 4648 é SYSTEM, e sua sessão foi correlacionada pelo `SubjectLogonId` a uma sessão 4624 de tipo 5, associada ao processo `svchost.exe` PID 2360. Esse PID foi identificado via `tasklist /svc` como o serviço UserManager. A configuração consultada mostrou o serviço em execução e iniciado como SYSTEM.
+
+A Microsoft descreve o evento 4648 como uma tentativa de logon com credenciais explicitamente especificadas e observa que ele também ocorre periodicamente durante a atividade normal do sistema operacional. A Microsoft descreve UserManager como o serviço que fornece componentes de runtime necessários à interação multiusuário. Esses dados sustentam a hipótese de uma operação local de sistema durante a atividade de logon do usuário, mas a documentação consultada não estabelece que toda ocorrência com essa combinação de campos seja necessariamente esperada.
+
+### Conclusão do caso observado
+
+**Classificação final:** atividade provavelmente legítima do Windows, associada ao serviço UserManager e às sessões locais da conta administrativa atualmente utilizada. Não há evidência suficiente nos sete eventos analisados para classificar a atividade como abuso de credenciais ou incidente.
+
+A conclusão é restrita à sequência de eventos examinada e ao estado atual das configurações consultadas. Não representa uma certificação de segurança do computador, não exclui outras ameaças e não substitui uma análise completa do host.
+
+### Observação de segurança sobre a conta
+
+A conta local está habilitada e pertence diretamente ao grupo Administradores. Isso ajuda a explicar os privilégios registrados, mas não significa que seja ideal utilizar uma conta administrativa para todas as tarefas cotidianas. A Microsoft recomenda limitar a quantidade de contas no grupo Administradores. A decisão de manter uma conta administrativa deve considerar o uso do computador e a necessidade operacional; não foram feitas alterações na configuração.
+
+### Referências adicionais
+
+- [Microsoft Learn — Event 4648: A logon was attempted using explicit credentials](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4648)
+- [Microsoft Learn — User Manager service](https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services)
+- [Microsoft Learn — Local accounts](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/local-accounts)
