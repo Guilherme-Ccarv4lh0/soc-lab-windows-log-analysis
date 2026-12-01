@@ -1,51 +1,106 @@
-# Elastic — Consultas KQL para autenticação
+# Elastic — investigação e detecção de falhas de logon 4625
 
-> Consultas de filtro para o Discover. Os campos variam conforme a integração e o pipeline de ingestão. Confira o mapping do índice antes de executar. Em integrações Windows/Elastic, `event.code` costuma representar o Event ID, mas confirme no seu ambiente.
+## Objetivo
 
-## Eventos 4625 — falha de logon
+Identificar falhas de autenticação Windows e criar uma regra de limiar para alertar quando a mesma conta-alvo acumular **10 ou mais eventos 4625 no mesmo computador em uma janela de cinco minutos**.
+
+O limiar é um ponto de partida didático. Deve ser ajustado após observar o comportamento normal do ambiente.
+
+## 1. Consulta base no Discover
+
+Com ECS e Winlogbeat, comece por:
 
 ```kql
 event.code: "4625"
 ```
 
-## Eventos 4624 — logon bem-sucedido
+O campo `event.code` é o identificador do evento Windows no ECS. Caso sua integração não o preencha, confira o documento no Discover e use o campo realmente indexado.
+
+## 2. Consultas de investigação
+
+### Uma conta-alvo específica
 
 ```kql
-event.code: "4624"
+event.code: "4625" and winlog.event_data.TargetUserName: "lab.user"
 ```
 
-## Eventos 4740 — conta bloqueada
+### Falhas de logon de rede (Logon Type 3)
 
 ```kql
-event.code: "4740"
+event.code: "4625" and winlog.event_data.LogonType: "3"
 ```
 
-## Investigar uma conta específica
+### Endereço de origem específico
 
 ```kql
-event.code: "4625" and user.name: "lab.user"
+event.code: "4625" and winlog.event_data.IpAddress: "192.0.2.44"
 ```
 
-A consulta depende de o pipeline preencher `user.name`. Em alguns ambientes, a conta pode estar em campos como `winlog.event_data.TargetUserName`.
+Os endereços no exemplo pertencem ao bloco reservado para documentação. Substitua por um valor presente no seu conjunto de dados de laboratório.
 
-## Investigar um endereço específico
+### Código de status específico
 
 ```kql
-event.code: "4625" and source.ip: "192.0.2.44"
+event.code: "4625" and winlog.event_data.Status: "0xc000006d"
 ```
 
-Use apenas quando o evento e o pipeline realmente fornecerem o endereço de origem. O evento 4740 usa Caller Computer Name e não deve ser filtrado como se esse campo fosse IP.
+Os valores de Status/SubStatus variam. Preserve a grafia observada no documento indexado e interprete o código com a documentação Microsoft; não trate todo 4625 como senha incorreta.
 
-## Agrupamento no Discover
+## 3. Regra Threshold no Elastic Security
 
-KQL filtra documentos; a contagem e o agrupamento devem ser feitos na visualização do Elastic, por exemplo com Lens ou agregações apropriadas.
+**Importante:** KQL filtra documentos; ele não realiza a contagem temporal por si só. Para gerar alerta por volume, crie uma regra do tipo **Threshold** no Elastic Security.
 
-Para analisar a distribuição das falhas:
-1. Aplique `event.code: "4625"`.
-2. Defina a janela temporal da investigação.
-3. Agrupe/compare por usuário, host e IP de origem quando presentes.
-4. Revise amostras dos eventos antes de concluir que existe força bruta.
+Configuração inicial sugerida:
 
-## Cuidado com os campos
+| Campo na regra | Valor |
+|---|---|
+| Rule type | Threshold |
+| Data view / índices | Índice ou data stream que contém os eventos Windows |
+| Custom query (KQL) | `event.code: "4625"` |
+| Group by | `winlog.computer_name`, `winlog.event_data.TargetDomainName`, `winlog.event_data.TargetUserName` |
+| Threshold | 10 |
+| Interval | 5 minutes |
+| Additional look-back | `now-6m` como ponto de partida |
+| Severity | Medium |
+| Risk score | 47 |
 
-Dependendo da integração, o Event ID pode estar em `event.code`, `winlog.event_id` ou outro campo. Usuário e IP de origem também podem ter nomes diferentes. Valide os campos no seu ambiente antes de considerar a consulta operacional.
+O Elastic Threshold avalia a contagem de documentos que correspondem à consulta em cada execução. Cada combinação distinta dos campos **Group by** é avaliada separadamente. O exemplo oficial de Threshold usa intervalo de cinco minutos e busca iniciando em `now-6m`; ajuste a janela conforme a frequência da regra e a latência de ingestão do seu ambiente.
+
+### Sobre os campos de agrupamento
+
+Os campos `winlog.computer_name` e `winlog.event_data.*` são documentados pelo Winlogbeat. A integração ou pipeline utilizado pode normalizar os dados para outros campos, como `host.name`, `user.name` ou `user.domain`.
+
+Antes de salvar a regra:
+1. Abra um documento 4625 no Discover.
+2. Confirme que os campos de computador, domínio e conta-alvo existem e são do tipo pesquisável (keyword).
+3. Compare `winlog.event_data.TargetUserName` com o nome da conta que falhou — não use automaticamente o usuário do Subject, que pode ser a identidade que reportou a falha.
+4. Se o mapeamento for diferente, substitua os campos Group by pelos equivalentes reais.
+
+**Por que não agrupar por IP na regra principal?** Esta regra procura repetição contra a mesma conta-alvo no mesmo computador, inclusive quando o endereço de origem não está preenchido ou varia. Uma detecção de password spraying (uma origem tentando muitas contas) é um caso diferente e deve ser construída como regra complementar.
+
+## 4. Lógica da detecção Sigma
+
+A implementação Sigma utiliza duas regras:
+- `windows-failed-logon-event.yml`: regra base que identifica cada evento 4625.
+- `windows-multiple-failed-logons-correlation.yml`: correlação `event_count` que agrupa por computador, domínio e conta-alvo durante `5m` e dispara em `gte: 10`.
+
+A regra de correlação referencia o nome `windows_failed_logon` da regra base. Ao converter Sigma, forneça ambas as regras ao backend/coleção. A opção `generate: true` solicita também a geração da consulta da regra base.
+
+**Compatibilidade:** Sigma Correlations têm suporte dependente do backend e da versão. A publicação dos arquivos YAML não significa que a conversão ou execução já tenha sido validada no seu ambiente.
+
+## 5. Escopo e limitações
+
+- Detecta repetição por conta-alvo e computador; não é uma detecção completa de password spraying.
+- O limiar 10/5m pode ser alto ou baixo conforme o ambiente, o tipo de conta e o fluxo de autenticação.
+- Uma conta de serviço com senha antiga pode ultrapassar o limiar sem existir ataque.
+- O evento 4625 é registrado no computador onde a tentativa de logon ocorreu. Investigações de contas de domínio podem exigir logs de controladores de domínio e outros servidores.
+- IP, WorkstationName, Status, SubStatus e LogonType podem estar vazios ou variar conforme o cenário.
+- Uma correspondência indica atividade que merece triagem; não confirma comprometimento.
+
+## 6. Referências
+
+- [Microsoft Learn — Event 4625](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4625)
+- [Elastic — Threshold rules](https://www.elastic.co/docs/solutions/security/detect-and-alert/threshold)
+- [Elastic — Winlogbeat exported fields](https://www.elastic.co/docs/reference/beats/winlogbeat/exported-fields-winlog)
+- [Elastic — ECS fields](https://www.elastic.co/docs/reference/beats/winlogbeat/exported-fields-ecs)
+- [SigmaHQ — Correlations](https://sigmahq.io/docs/meta/correlations)
