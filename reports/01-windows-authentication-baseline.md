@@ -360,3 +360,55 @@ Esta conclusão é limitada aos sete eventos e à configuração consultada. Ela
 - O nome da conta e o SID não foram armazenados neste repositório.
 - A associação direta ao grupo Administradores foi verificada; não foi feita avaliação completa de todas as políticas de direitos de usuário ou grupos aninhados.
 - A checagem representa o estado atual do computador no momento em que o comando foi executado; não prova que a associação ao grupo era idêntica em todos os horários históricos dos eventos.
+
+
+## 10. Análise dos sete eventos 4648 — credenciais explícitas
+
+Foi realizada a extração dos sete eventos 4648 no período de sete dias, preservando pseudônimos apenas dentro daquela execução do script.
+
+**Resultado informado pelo responsável pelo laboratório:**
+
+| Campo | Resultado |
+|---|---|
+| Quantidade | 7 |
+| Solicitante (Subject) | Conta-01 |
+| Conta cujas credenciais foram usadas | Conta-02 |
+| Solicitante e credencial | Identidades diferentes |
+| Sessão do Subject correlacionada com 4624 | 7 de 7 |
+| Tipo da sessão do Subject | 5 — Service |
+| Processo | `C:\Windows\System32\svchost.exe` |
+| PID | 2360 (decimal) |
+| Destino | Localhost |
+| Origem | Localhost |
+
+Os pseudônimos desta tabela foram gerados em uma execução separada e não devem ser comparados diretamente com os pseudônimos Conta-01/Conta-02 utilizados em outras seções do relatório.
+
+### Interpretação correta da correlação
+
+O campo `SubjectLogonId` do evento 4648 foi comparado ao `TargetLogonId` de um evento 4624. Os sete eventos encontraram uma sessão correspondente do tipo 5 (Service), associada ao processo `svchost.exe` PID 2360.
+
+Essa correspondência identifica a sessão de logon do **Subject** que iniciou a tentativa com credenciais explícitas. Ela não demonstra, por si só, que a conta indicada em **Account Whose Credentials Were Used** obteve uma nova sessão 4624 nem que a operação foi concluída com sucesso.
+
+A documentação Microsoft define o evento 4648 como uma tentativa de logon por processo que especifica explicitamente as credenciais. Também afirma que o evento pode ocorrer rotineiramente durante a atividade normal do sistema operacional. O campo Subject representa a identidade que solicitou a operação; Account Whose Credentials Were Used representa a conta cujas credenciais foram fornecidas; e Target Server com valor `localhost` indica execução local.
+
+### Contexto observado
+
+A identificação anterior do PID 2360 associou o executável ao serviço `UserManager`, componente do Windows que fornece recursos de runtime para interação multiusuário. A linha de comando observada foi `svchost.exe -k netsvcs -p -s UserManager`, e o executável teve assinatura Authenticode válida da Microsoft.
+
+O padrão — serviço do Windows, PID constante, origem e destino locais, sessão Subject do tipo serviço — é compatível com uma operação local de componente do sistema. Entretanto, a identidade de destino usada no 4648 ainda precisa ser validada para confirmar que é a conta esperada.
+
+### Classificação preliminar
+
+**Classificação:** evento 4648 recorrente associado ao serviço UserManager e ao uso local de credenciais explícitas; compatível com atividade de sistema, pendente de validação da conta de destino.
+
+Não há evidência suficiente para classificar os sete eventos como abuso de credenciais. Também não se deve inferir que a conta de destino seja a mesma Conta-02 descrita na análise dos eventos 4672, pois os pseudônimos foram gerados separadamente e o resultado desta extração não foi comparado por SID.
+
+### Próxima validação necessária
+
+Verificar, sem exibir nomes ou SIDs, se a conta em `TargetUserName/TargetDomainName` do 4648:
+- corresponde a um usuário local existente;
+- é a identidade atual e/ou pertence ao grupo local Administradores;
+- está habilitada;
+- coincide com a conta que recebeu privilégios no conjunto de sete eventos 4672, mediante comparação local do SID/nome de conta.
+
+A verificação deve ainda consultar a configuração do serviço `UserManager` (conta de inicialização/StartName) no momento atual. A consulta atual não prova retroativamente a configuração do serviço nas datas históricas dos eventos.
