@@ -52,7 +52,7 @@ A disponibilidade de IP, estação de origem e outros campos varia conforme o ti
 3. Siga o [playbook de investigação](docs/03-investigation-playbook.md).
 4. Analise os [eventos sintéticos](data/sample-auth-events.csv) e consulte o [dicionário dos dados](data/README.md).
 5. Revise as consultas [KQL para Elastic](detections/elastic/failed-logons-kql.md) e as regras [Sigma](detections/sigma/).
-6. Registre suas conclusões usando o [modelo de relatório](reports/investigation-template.md).
+6. Consulte a [primeira análise de baseline do Windows](reports/01-windows-authentication-baseline.md).\n7. Registre novas conclusões usando o [modelo de relatório](reports/investigation-template.md).
 
 ## Detecções incluídas
 
