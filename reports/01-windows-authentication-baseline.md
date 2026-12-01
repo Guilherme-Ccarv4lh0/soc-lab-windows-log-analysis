@@ -182,3 +182,42 @@ Para ampliar a visibilidade sem provocar falhas intencionais de senha, consultar
 - Evento 4776 — validação de credenciais NTLM, quando aplicável e registrada na máquina que valida as credenciais.
 
 Esses eventos têm finalidades diferentes e devem ser correlacionados com conta, horário, host, processo e contexto antes de qualquer conclusão.
+
+
+## 6. Eventos de credenciais explícitas e privilégios especiais (últimos sete dias)
+
+Foi executada uma consulta no log `Security` para os Event IDs 4648, 4672 e 4776, usando uma janela de sete dias.
+
+**Resultado informado pelo responsável pelo laboratório:**
+
+| Event ID | Quantidade retornada |
+|---|---:|
+| 4648 — Logon tentado com credenciais explícitas | 7 |
+| 4672 — Privilégios especiais atribuídos a uma nova sessão | 1.327 |
+| 4776 — Validação de credenciais NTLM | Não apareceu no agrupamento apresentado |
+
+### Interpretação inicial
+
+**Evento 4648 — 7 registros**
+
+Registra uma tentativa de logon em que um processo especificou explicitamente as credenciais usadas. Isso pode ocorrer em tarefas agendadas, execução com `runas` ou outras operações administrativas. O evento, isoladamente, não confirma uso indevido de credenciais.
+
+A análise deve considerar a conta solicitante, a conta cujas credenciais foram usadas, processo, servidor de destino, endereço de rede, horário e correlação com outros eventos.
+
+**Evento 4672 — 1.327 registros**
+
+Registra que uma nova sessão recebeu privilégios especiais. Esse evento pode ter volume elevado e é esperado para contas e serviços do sistema, incluindo sessões de Local System. A quantidade isolada não é indicador de comprometimento.
+
+A investigação deve identificar quais contas receberam os privilégios e quais privilégios específicos foram atribuídos, dando atenção a contas não esperadas e privilégios sensíveis.
+
+**Evento 4776 — não apresentado**
+
+O resultado não incluiu linhas para o Event ID 4776. Esse evento registra validação de credenciais NTLM no computador que é autoritativo para a conta: para contas de domínio, normalmente o controlador de domínio; para contas locais, o próprio computador. Portanto, sua ausência no log local não permite concluir que não houve validações NTLM no domínio ou em outros equipamentos.
+
+### Classificação preliminar
+
+Os resultados 4648 e 4672 permanecem como **eventos informacionais pendentes de contextualização**. Nenhum deles deve ser classificado como incidente apenas pela contagem.
+
+### Próxima etapa
+
+Extrair campos relevantes dos sete eventos 4648 e agrupar os 1.327 eventos 4672 por tipo de conta e lista de privilégios, sem publicar nomes de usuários, domínios ou endereços IP. Correlacionar o Event ID 4672 pelo Subject Logon ID com o evento 4624 correspondente, quando disponível.
