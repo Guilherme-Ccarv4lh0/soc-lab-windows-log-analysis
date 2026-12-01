@@ -156,3 +156,29 @@ Com a identificação de `UserManager`, a linha de comando e a assinatura válid
 - [Microsoft Learn — Diretrizes de segurança para serviços do sistema: User Manager](https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server)
 - [Microsoft Learn — Programas de Serviço e Svchost.exe](https://learn.microsoft.com/pt-br/windows/win32/services/service-programs)
 - [Microsoft Learn — Evento 4624 e campo Process ID](https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4624)
+
+
+## 5. Busca ampliada por falhas de autenticação (últimos sete dias)
+
+Foi executada uma consulta adicional no log `Security`, filtrando o Event ID 4625 desde `(Get-Date).AddDays(-7)`.
+
+**Resultado informado:** `Nenhuma falha 4625 encontrada nos últimos 7 dias.`
+
+A subcategoria `Logon` havia sido consultada anteriormente com `auditpol /get /subcategory:"Logon"` e retornou `Êxito e Falha`.
+
+### Interpretação
+
+O resultado indica que a consulta não retornou eventos 4625 no log Security deste computador durante a janela pesquisada. Como a auditoria de Logon estava configurada para êxito e falha, não há evidência, nessa coleta, de tentativas malsucedidas registradas localmente no período.
+
+Isso não permite concluir que não houve falhas de autenticação em outros dispositivos, controladores de domínio, serviços remotos ou períodos. A Microsoft documenta que os eventos de logon são gerados no computador onde a sessão é criada/tentativa de logon é processada; autenticações de contas de domínio também podem gerar eventos no controlador de domínio, dependendo da política de auditoria configurada.
+
+**Classificação:** nenhuma falha 4625 observada na fonte local e janela consultadas. Resultado informacional, sem indicação de incidente a partir desta consulta.
+
+### Próxima investigação
+
+Para ampliar a visibilidade sem provocar falhas intencionais de senha, consultar:
+- Evento 4648 — uso de credenciais explícitas.
+- Evento 4672 — privilégios especiais atribuídos a uma nova sessão.
+- Evento 4776 — validação de credenciais NTLM, quando aplicável e registrada na máquina que valida as credenciais.
+
+Esses eventos têm finalidades diferentes e devem ser correlacionados com conta, horário, host, processo e contexto antes de qualquer conclusão.
