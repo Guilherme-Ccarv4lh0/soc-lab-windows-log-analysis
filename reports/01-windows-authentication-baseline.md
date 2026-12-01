@@ -221,3 +221,44 @@ Os resultados 4648 e 4672 permanecem como **eventos informacionais pendentes de 
 ### Próxima etapa
 
 Extrair campos relevantes dos sete eventos 4648 e agrupar os 1.327 eventos 4672 por tipo de conta e lista de privilégios, sem publicar nomes de usuários, domínios ou endereços IP. Correlacionar o Event ID 4672 pelo Subject Logon ID com o evento 4624 correspondente, quando disponível.
+
+
+## 7. Identificação das contas associadas ao evento 4672
+
+Uma segunda extração dos eventos 4672, com pseudonimização por SID, retornou:
+
+| Identificador pseudonimizado | Classificação | Quantidade |
+|---|---|---:|
+| Conta-01 | SYSTEM (SID conhecido S-1-5-18) | 1.321 |
+| Conta-02 | Outra conta (SID diferente de SYSTEM) | 7 |
+| **Total nesta extração** | | **1.328** |
+
+A Conta-02 recebeu o seguinte conjunto de privilégios:
+
+- SeSecurityPrivilege
+- SeTakeOwnershipPrivilege
+- SeLoadDriverPrivilege
+- SeBackupPrivilege
+- SeRestorePrivilege
+- SeDebugPrivilege
+- SeSystemEnvironmentPrivilege
+- SeImpersonatePrivilege
+- SeDelegateSessionUserImpersonatePrivilege
+
+A conta não foi identificada nominalmente no relatório para preservar a privacidade. O SID foi usado localmente apenas para manter a consistência do pseudônimo.
+
+### Interpretação
+
+A concentração de 1.321 eventos em SYSTEM é compatível com o comportamento documentado do Windows: logons da conta Local System normalmente geram o evento 4672.
+
+Os sete eventos da Conta-02 não devem ser tratados automaticamente como incidentes. O conjunto contém privilégios sensíveis, incluindo depuração de processos, backup/restauração, carregamento de drivers e representação de clientes. É necessário confirmar se a identidade é uma conta administrativa legítima e se os privilégios são esperados para essa conta.
+
+A documentação Microsoft recomenda monitorar o evento 4672 quando a identidade não pertence às contas de serviço conhecidas nem a uma conta administrativa autorizada para receber os privilégios observados.
+
+### Observação sobre a variação do total
+
+A extração anterior apresentou 1.320 eventos SYSTEM e sete eventos para outra conta (total 1.327). A extração pseudonimizada posterior apresentou 1.321 e sete (total 1.328). Como cada comando utilizou uma janela móvel de sete dias em momentos diferentes, os resultados não são uma fotografia única; pode haver diferença por eventos novos, expiração de registros da janela ou diferenças de momento de coleta. Para análise estatística final, é necessário salvar uma única extração e calcular todos os totais sobre o mesmo conjunto.
+
+### Próxima validação
+
+Correlacionar o campo `SubjectLogonId` dos sete eventos 4672 da Conta-02 com o campo `TargetLogonId` dos eventos 4624 correspondentes. A correlação deve permitir identificar o tipo de logon, o processo, o pacote de autenticação e o contexto da sessão, sem expor o nome da conta no relatório.
