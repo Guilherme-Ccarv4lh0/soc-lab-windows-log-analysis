@@ -1,10 +1,16 @@
-TimeCreated,EventID,Computer,TargetUser,SourceIp,LogonType,Status,ScenarioNote
-2026-11-30T08:01:12Z,4625,WS-ACCT-01,lab.user,192.0.2.44,3,0xC000006D,Synthetic failed network logon
-2026-11-30T08:01:28Z,4625,WS-ACCT-01,lab.user,192.0.2.44,3,0xC000006A,Synthetic bad password
-2026-11-30T08:01:45Z,4625,WS-ACCT-01,lab.user,192.0.2.44,3,0xC000006A,Synthetic bad password
-2026-11-30T08:02:02Z,4625,WS-ACCT-01,lab.user,192.0.2.44,3,0xC000006A,Synthetic bad password
-2026-11-30T08:03:11Z,4624,WS-ACCT-01,lab.user,192.0.2.44,3,,Synthetic successful logon after failures
-2026-11-30T08:07:30Z,4625,WS-ACCT-01,svc-backup,192.0.2.80,5,0xC000006A,Synthetic service logon failure
-2026-11-30T08:08:02Z,4625,WS-ACCT-01,svc-backup,192.0.2.80,5,0xC000006A,Synthetic service logon failure
-2026-11-30T08:09:15Z,4625,WS-ACCT-01,svc-backup,192.0.2.80,5,0xC000006A,Synthetic service logon failure
-2026-11-30T08:15:00Z,4740,DC-LAB-01,lab.user,192.0.2.44,,,Synthetic account lockout
+TimeCreated,EventID,Computer,TargetUser,SourceAddress,CallerComputer,LogonType,Status,SubStatus,ScenarioNote
+2026-11-30T08:01:12Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:01:28Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:01:45Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:02:02Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:02:10Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:02:18Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:02:26Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:02:34Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:02:42Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:02:50Z,4625,WS-ACCT-01,lab.user,192.0.2.44,,3,0xC000006D,0xC000006A,Synthetic failed network logon
+2026-11-30T08:03:11Z,4624,WS-ACCT-01,lab.admin,192.0.2.10,,10,,,,Synthetic successful remote interactive logon for a separate lab account
+2026-11-30T08:05:00Z,4740,DC-LAB-01,lab.user,,WS-ACCT-01,,,,Synthetic account lockout; caller computer is not an IP address
+2026-11-30T08:07:30Z,4625,WS-ACCT-01,svc-backup,,,5,0xC000006D,0xC000006A,Synthetic service logon failure
+2026-11-30T08:08:02Z,4625,WS-ACCT-01,svc-backup,,,5,0xC000006D,0xC000006A,Synthetic service logon failure
+2026-11-30T08:09:15Z,4625,WS-ACCT-01,svc-backup,,,5,0xC000006D,0xC000006A,Synthetic service logon failure
